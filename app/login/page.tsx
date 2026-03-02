@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/src/lib/supabase/client";
 
 export default function LoginPage() {
-  const router = useRouter();
   const supabase = createSupabaseBrowserClient();
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -15,10 +13,13 @@ export default function LoginPage() {
     setLoading(true);
     setMsg(null);
 
+    const appUrl =
+      process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin;
+
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${location.origin}/auth/callback`,
+        emailRedirectTo: `${appUrl}/auth/callback?next=/dashboard`,
       },
     });
 
@@ -40,12 +41,21 @@ export default function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="email"
-          style={{ padding: 8, border: "1px solid #ccc", borderRadius: 6, width: 260 }}
+          style={{
+            padding: 8,
+            border: "1px solid #ccc",
+            borderRadius: 6,
+            width: 260,
+          }}
         />
         <button
           onClick={sendMagicLink}
           disabled={loading || !email}
-          style={{ padding: "8px 12px", border: "1px solid #ccc", borderRadius: 6 }}
+          style={{
+            padding: "8px 12px",
+            border: "1px solid #ccc",
+            borderRadius: 6,
+          }}
         >
           {loading ? "送信中..." : "Magic Link送信"}
         </button>
